@@ -1,0 +1,176 @@
+#pragma once
+#include <iostream>
+#include <cassert>
+
+using namespace std;
+
+// ==========================================
+// CLASE NODO
+// ==========================================
+template <class T>
+class sll_nodo_t {
+  public:
+    sll_nodo_t(const T& data) : data_(data), next_(NULL) {}
+    ~sll_nodo_t() {} // Corregido: faltaba la _t
+
+    // Getters:
+    T get_data() const { return data_; }
+    sll_nodo_t<T>* get_next() const { return next_; }
+
+    // Setters:
+    void set_data(const T& data) { data_ = data; }
+    void set_next(sll_nodo_t<T>* next) { next_ = next; }
+
+  private:
+    sll_nodo_t<T>* next_;
+    T data_;
+};
+
+// ==========================================
+// CLASE LISTA
+// ==========================================
+template <class T>
+class sll_t {
+  public:
+    sll_t() : head_(NULL) {}
+    ~sll_t();
+
+    // Getters:
+    sll_nodo_t<T>* get_head() const { return head_; } // Corregido: nodo en vez de node
+    bool is_empty() const { return head_ == NULL; }
+
+    // Operaciones simples
+    void push_front(sll_nodo_t<T>* n);
+    void delete_all();
+    sll_nodo_t<T>* pop_front();
+    void insert_after(sll_nodo_t<T>* prev_node, sll_nodo_t<T>* new_node);
+    sll_nodo_t<T>* search(const T& data) const;
+    void push_back(sll_nodo_t<T>* n);
+    void sll_t<T>::destroy_(sll_nodo_t<T>*);
+ 
+
+    // Ejercicios 2:
+    void reverse(sll_nodo_t<T>* p);
+    
+
+    // Entrada y Salida:
+    void write(ostream& os = cout) const;
+
+  private:
+    sll_nodo_t<T>* head_;
+};
+
+// ==========================================
+// IMPLEMENTACIÓN DE MÉTODOS
+// ==========================================
+
+template<class T>
+sll_t<T>::~sll_t() {
+  destroy_(head_); 
+  head_ = NULL;
+}
+
+template<class T>
+void sll_t<T>::push_front(sll_nodo_t<T>* n) {
+  assert(n != NULL);
+  n->set_next(head_);
+  head_ = n;
+}
+
+template <class T>
+sll_nodo_t<T>* sll_t<T>::pop_front() {
+  assert(!is_empty());
+  sll_nodo_t<T>* aux = head_;    // Corregido: nodo en vez de node
+  head_ = head_->get_next();     
+  aux->set_next(NULL);           
+  return aux;
+}
+
+template <class T>
+void sll_t<T>::write(ostream& os) const {
+  sll_nodo_t<T>* aux = head_;
+  while (aux != NULL) {
+      os << aux->get_data() << " -> ";
+      aux = aux->get_next(); 
+  }
+  os << "NULL" << endl;
+}
+
+template <class T>
+void sll_t<T>::insert_after(sll_nodo_t<T>* prev_node, sll_nodo_t<T>* new_node) {
+  if (prev_node == NULL || new_node == NULL) {
+      return; 
+  }
+  new_node->set_next(prev_node->get_next());
+  prev_node->set_next(new_node);
+}
+
+template <class T>
+sll_nodo_t<T>* sll_t<T>::search(const T& data) const {
+  sll_nodo_t<T>* aux = head_;   // Corregido: nodo en vez de node
+  while (aux != NULL) {
+      if (aux->get_data() == data) {
+          return aux; 
+      }
+      aux = aux->get_next(); 
+  }
+  return NULL;
+}
+
+template<class T>
+void sll_t<T>::push_back(sll_nodo_t<T>* n) {
+  sll_nodo_t<T>* aux = get_head();
+
+  if (aux == NULL) {
+    head_ = n;
+    n->set_next(NULL);
+    return;
+  }
+
+  while(aux->get_next() != NULL) {
+    aux = aux->get_next();
+  }
+  aux->set_next(n);
+  n->set_next(NULL);
+}
+
+template<class T>
+void sll_t<T>::delete_all() {
+  while(!is_empty()) {
+    sll_nodo_t<T>* aux = pop_front();
+    delete aux;
+  }
+}
+
+template<class T>
+void sll_t<T>::destroy_(sll_nodo_t<T>* n) {
+  if(n != NULL) {
+    destroy_(n->get_next());
+    delete n;
+  }
+
+}
+
+
+// Ejercicio 6:
+template<class T>
+void sll_t<T>::reverse(sll_nodo_t<T>* p) { 
+  assert(p != NULL);
+
+  if(p->get_next() != NULL) {
+  head_ = p;
+  return;
+  }
+
+  reverse_recursivo(p->get_next());
+  p->get_next()->set_next(p);
+  p->set_next(NULL);
+}
+
+
+
+
+ 
+
+
+
